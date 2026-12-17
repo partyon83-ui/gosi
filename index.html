@@ -208,6 +208,10 @@ header .fz,header #dm{flex:none}
 #oqc{--c:#2f6bb3}
 .panel[data-c] input[type=checkbox]{accent-color:var(--c)}
 .panel[data-c] button.p{background:var(--c);border-color:var(--c);color:#fff}
+@media(max-width:600px){body:has(#bar[style*="display: flex"]) header{position:static}
+body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;padding:5px 7px;border-radius:0 0 12px 12px;margin-bottom:8px}
+#bar button{padding:4px 8px;min-height:30px;font-size:.84em;white-space:nowrap}#bar #prq,#bar #pt{display:none}
+#bar #timer{font-size:15px;min-width:58px;padding:1px 6px}#bar .prog{min-width:30px}}
 .subbars{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:820px){.subbars{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr}}
 @media(max-width:480px){.subbars{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -258,13 +262,13 @@ header .fz,header #dm{flex:none}
 const SUB={est:'부동산학개론',civ:'민법 및 민사특별법',law:'공인중개사법·중개실무',pub:'부동산공법',reg:'부동산공시법',tax:'부동산세법'};
 const STAGES=[['1차 시험',['est','civ']],['2차 시험',['law','pub','reg','tax']]];
 const $=s=>document.querySelector(s),C='①②③④⑤';
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='sess'&&v===null){try{localStorage.setItem('sessdel',Date.now())}catch(e){}}if((k==='rec'||k==='star'||k==='memo'||k==='sess')&&window.syncHook)window.syncHook()}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='sess'&&v===null){try{localStorage.setItem('sessdel',Date.now())}catch(e){}}if((k==='rec'||k==='star'||k==='memo'||k==='sess'||k==='stard'||k==='memot')&&window.syncHook)window.syncHook()}};
 let selY=new Set(),selS=new Set(['est','civ','law','pub','reg','tax']),mode='study',Q=[],A={},SK={},EX={},cur=0,graded=false,tleft=0,tint=null,paused=false;
 const SUBG={est:{e_1:'제1편 부동산학 총론',e_2:'제2편 부동산경제론',e_3:'제3편 부동산시장론',e_4:'제4편 부동산정책론',e_5:'제5편 부동산투자론',e_6:'제6편 부동산금융론',e_7:'제7편 부동산개발 및 관리론',e_8:'제8편 부동산감정평가론'},civ:{c_1:'제1편 민법총칙',c_2:'제2편 물권법',c_3:'제3편 계약법',c_4:'제4편 민사특별법'},law:{agent:'제1편 공인중개사법',report:'제2편 부동산 거래신고법',prac:'제3편 중개실무'},pub:{plan:'제1편 국토계획법',dev:'제2편 도시개발법',redev:'제3편 도시정비법',housing:'제4편 주택법',build:'제5편 건축법',farm:'제6편 농지법'},reg:{cad:'제1편 공간정보관리법(지적)',regi:'제2편 부동산등기법'},tax:{gen:'제1편 조세총론',local:'제2편 지방세',nat:'제3편 국세'}};
 let selG=new Set(Object.values(SUBG).flatMap(o=>Object.keys(o)));
 let rsS=new Set(['est','civ','law','pub','reg','tax']),rsN=10;
 let ELIM={},HL=[];
-let REC=LS.get('rec',{}),STAR=LS.get('star',{}),MEMO=LS.get('memo',{});
+let REC=LS.get('rec',{}),STAR=LS.get('star',{}),MEMO=LS.get('memo',{}),STARD=LS.get('stard',{}),MEMOT=LS.get('memot',{});
 const key=q=>q.id;
 // 문제 평탄화
 const ALL=[];EXAMS.forEach(e=>e.q.forEach(q=>ALL.push(Object.assign({id:`${e.y}-${e.k}-${q.n}`,y:e.y,r:e.r,k:e.k},q))));
@@ -323,7 +327,7 @@ function start(list){
  clearInterval(tint);
  if($('#tm').checked){tleft=Math.max(1,+$('#tmin').value||Q.length*1.25)*60;tick();tint=setInterval(tick,1000);$('#timer').style.display='';$('#pause').style.display=''}
  else{$('#timer').style.display='none';$('#pause').style.display='none'}
- render();
+ render();scrollTo(0,0);
 }
 function tick(){if(paused)return;const m=Math.floor(tleft/60),s=tleft%60;$('#timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
  $('#timer').classList.toggle('low',tleft<300);
@@ -356,8 +360,9 @@ function side(){
   else if(A[q.id])c.push('ans');else if(SK[q.id])c.push('skp');if(STAR[q.id])c.push('st');
   return `<button class="${c.join(' ')}" onclick="go(${i})">${i+1}</button>`}).join('');
  const d=Object.keys(A).length;$('#pi').style.width=d/Q.length*100+'%';$('#pt').textContent=`${d}/${Q.length} 답안 · 건너뜀 ${Object.keys(SK).filter(k=>!A[k]).length}`}
-function go(i){cur=i;render()}
-function mv(d){cur=Math.min(Q.length-1,Math.max(0,cur+d));render()}
+function scrollQ(){requestAnimationFrame(()=>{const h=document.querySelector('header'),b=$('#bar'),off=((h&&getComputedStyle(h).position==='sticky')?h.getBoundingClientRect().height:0)+(b&&b.offsetParent?b.getBoundingClientRect().height:0)+14,top=$('#qc').getBoundingClientRect().top;if(top<off||top>innerHeight*.6)scrollTo({top:Math.max(0,top+scrollY-off),behavior:'auto'})})}
+function go(i){cur=i;render();scrollQ()}
+function mv(d){cur=Math.min(Q.length-1,Math.max(0,cur+d));render();scrollQ()}
 function pick(i){if(graded)return;const q=Q[cur];
  if(mode==='study'&&A[q.id])return;
  A[q.id]=A[q.id]===i&&mode==='exam'?(delete A[q.id],undefined):i;delete SK[q.id];
@@ -367,10 +372,10 @@ function clr(){delete A[Q[cur].id];render()}
 function skip(){const q=Q[cur];if(!A[q.id])SK[q.id]=1;
  let n=-1;for(let k=1;k<=Q.length;k++){const j=(cur+k)%Q.length;if(!A[Q[j].id]&&!(Q[j].id in SK)){n=j;break}}
  if(n<0)for(let k=1;k<=Q.length;k++){const j=(cur+k)%Q.length;if(!A[Q[j].id]){n=j;break}}
- cur=n<0?Math.min(cur+1,Q.length-1):n;render()}
+ cur=n<0?Math.min(cur+1,Q.length-1):n;render();scrollQ()}
 function tgl(){const q=Q[cur];EX[q.id]=EX[q.id]?0:1;render()}
-function star(){const q=Q[cur];STAR[q.id]?delete STAR[q.id]:STAR[q.id]=1;LS.set('star',STAR);render()}
-function memo(v){MEMO[Q[cur].id]=v;LS.set('memo',MEMO)}
+function star(){const q=Q[cur],n=Date.now();if(STAR[q.id]){delete STAR[q.id];STARD[q.id]=n}else{STAR[q.id]=n;delete STARD[q.id]}LS.set('stard',STARD);LS.set('star',STAR);render()}
+function memo(v){const id=Q[cur].id;MEMO[id]=v;MEMOT[id]=Date.now();LS.set('memot',MEMOT);LS.set('memo',MEMO)}
 function rec(q,v){const o=okAns(q,v);if(o===null)return;const r=REC[q.id]||{t:0,w:0},n=Date.now();r.t++;r.w=o?0:1;r.d=n;
  if(!o){r.ev=1;r.s=0;r.due=n+DAY}else if(r.ev){r.s=(r.s||0)+1;r.due=r.s>=4?0:n+[3,7,14][Math.min(r.s,3)-1]*DAY}
  REC[q.id]=r;LS.set('rec',REC)}
@@ -586,14 +591,20 @@ function sessT(){const x=LS.get('sess',null);return x?(x.t||0):(+localStorage.ge
 function mergeRec(o){let ch=false;
  if((o.st||0)>sessT()){if(o.sess){localStorage.setItem('sess',JSON.stringify(o.sess))}else{localStorage.removeItem('sess');localStorage.setItem('sessdel',o.st)}ch=true}
  Object.entries(o.rec||{}).forEach(([k,v])=>{const c=REC[k];if(!c||(v.d||0)>(c.d||0)){REC[k]=v;ch=true}});
- Object.entries(o.star||{}).forEach(([k,v])=>{if(!STAR[k]){STAR[k]=v;ch=true}});
- Object.entries(o.memo||{}).forEach(([k,v])=>{if(!MEMO[k]){MEMO[k]=v;ch=true}});return ch}
+ {const rs=o.star||{},rd=o.stard||{};new Set([...Object.keys(STAR),...Object.keys(STARD),...Object.keys(rs),...Object.keys(rd)]).forEach(k=>{
+  const lA=STAR[k]?(+STAR[k]||1):0,rA=rs[k]?(+rs[k]||1):0,add=Math.max(lA,rA),del=Math.max(STARD[k]||0,rd[k]||0),had=!!STAR[k];
+  if(add>del){if(!had||(+STAR[k]||1)<add){STAR[k]=add;ch=true}if(STARD[k]){delete STARD[k];ch=true}}
+  else{if(had){delete STAR[k];ch=true}if(del&&STARD[k]!==del){STARD[k]=del;ch=true}}})}
+ {const rm=o.memo||{},rt=o.memot||{};new Set([...Object.keys(MEMO),...Object.keys(rm)]).forEach(k=>{
+  const lt=MEMOT[k]||(MEMO[k]?1:0),rtm=rt[k]||(rm[k]?1:0);
+  if(rtm>lt){if(rm[k]!==undefined&&rm[k]!==''){MEMO[k]=rm[k]}else delete MEMO[k];MEMOT[k]=rtm;ch=true}})}
+ return ch}
 async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=true;syStatus('☁ 동기화 중…');
  try{
   if(!c.gid){const l=await gh('/gists?per_page=100');const f=l.find(g=>g.files&&g.files[GF]);if(f){c.gid=f.id;LS.set('gh',c)}}
   if(c.gid){const g=await gh('/gists/'+c.gid);const fl=g.files&&g.files[GF];if(fl){let txt=fl.content;if(fl.truncated){txt=await (await fetch(fl.raw_url)).text()}
-    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);try{chips()}catch(e){}}}}
-  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,memo:MEMO,sess:LS.get('sess',null),st:sessT()});
+    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);LS.set('stard',STARD);LS.set('memot',MEMOT);try{chips()}catch(e){}}}}
+  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,stard:STARD,memo:MEMO,memot:MEMOT,sess:LS.get('sess',null),st:sessT()});
   if(c.gid)await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:body}}})});
   else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'공인중개사 기출 학습기록(자동 동기화)',public:false,files:{[GF]:{content:body}}})});c.gid=g.id;LS.set('gh',c)}
   syStatus('☁ 동기화됨 ✓ '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
