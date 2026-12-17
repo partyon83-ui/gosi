@@ -147,7 +147,7 @@ button,input,select,textarea{font-family:inherit}@media(max-width:600px){header 
 const SUB={est:'부동산학개론',civ:'민법 및 민사특별법',law:'공인중개사법·중개실무',pub:'부동산공법',reg:'부동산공시법',tax:'부동산세법'};
 const STAGES=[['1차 시험',['est','civ']],['2차 시험',['law','pub','reg','tax']]];
 const $=s=>document.querySelector(s),C='①②③④⑤';
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if((k==='rec'||k==='star'||k==='memo')&&window.syncHook)window.syncHook()}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='sess'&&v===null){try{localStorage.setItem('sessdel',Date.now())}catch(e){}}if((k==='rec'||k==='star'||k==='memo'||k==='sess')&&window.syncHook)window.syncHook()}};
 let selY=new Set(),selS=new Set(['est','civ','law','pub','reg','tax']),mode='study',Q=[],A={},SK={},EX={},cur=0,graded=false,tleft=0,tint=null,paused=false;
 const SUBG={est:{e_1:'제1편 부동산학 총론',e_2:'제2편 부동산경제론',e_3:'제3편 부동산시장론',e_4:'제4편 부동산정책론',e_5:'제5편 부동산투자론',e_6:'제6편 부동산금융론',e_7:'제7편 부동산개발 및 관리론',e_8:'제8편 부동산감정평가론'},civ:{c_1:'제1편 민법총칙',c_2:'제2편 물권법',c_3:'제3편 계약법',c_4:'제4편 민사특별법'},law:{agent:'제1편 공인중개사법',report:'제2편 부동산 거래신고법',prac:'제3편 중개실무'},pub:{plan:'제1편 국토계획법',dev:'제2편 도시개발법',redev:'제3편 도시정비법',housing:'제4편 주택법',build:'제5편 건축법',farm:'제6편 농지법'},reg:{cad:'제1편 공간정보관리법(지적)',regi:'제2편 부동산등기법'},tax:{gen:'제1편 조세총론',local:'제2편 지방세',nat:'제3편 국세'}};
 let selG=new Set(Object.values(SUBG).flatMap(o=>Object.keys(o)));
@@ -447,7 +447,9 @@ const GF='gosi-records.json';let syncing=false,syTimer=null,syOn=false;
 const gcfg=()=>LS.get('gh',null);
 function syStatus(t){const e=$('#syst');if(e)e.textContent=t}
 async function gh(path,opt){const c=gcfg();const r=await fetch('https://api.github.com'+path,Object.assign({},opt||{},{headers:{'Authorization':'Bearer '+c.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'}}));if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+function sessT(){const x=LS.get('sess',null);return x?(x.t||0):(+localStorage.getItem('sessdel')||0)}
 function mergeRec(o){let ch=false;
+ if((o.st||0)>sessT()){if(o.sess){localStorage.setItem('sess',JSON.stringify(o.sess))}else{localStorage.removeItem('sess');localStorage.setItem('sessdel',o.st)}ch=true}
  Object.entries(o.rec||{}).forEach(([k,v])=>{const c=REC[k];if(!c||(v.d||0)>(c.d||0)){REC[k]=v;ch=true}});
  Object.entries(o.star||{}).forEach(([k,v])=>{if(!STAR[k]){STAR[k]=v;ch=true}});
  Object.entries(o.memo||{}).forEach(([k,v])=>{if(!MEMO[k]){MEMO[k]=v;ch=true}});return ch}
@@ -456,7 +458,7 @@ async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=tr
   if(!c.gid){const l=await gh('/gists?per_page=100');const f=l.find(g=>g.files&&g.files[GF]);if(f){c.gid=f.id;LS.set('gh',c)}}
   if(c.gid){const g=await gh('/gists/'+c.gid);const fl=g.files&&g.files[GF];if(fl){let txt=fl.content;if(fl.truncated){txt=await (await fetch(fl.raw_url)).text()}
     const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);try{chips()}catch(e){}}}}
-  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,memo:MEMO});
+  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,memo:MEMO,sess:LS.get('sess',null),st:sessT()});
   if(c.gid)await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:body}}})});
   else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'공인중개사 기출 학습기록(자동 동기화)',public:false,files:{[GF]:{content:body}}})});c.gid=g.id;LS.set('gh',c)}
   syStatus('☁ 동기화됨 ✓ '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
@@ -464,6 +466,7 @@ async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=tr
  finally{syncing=false}}
 window.syncHook=()=>{if(syncing||!gcfg())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,4000)};
 addEventListener('online',()=>{if(gcfg())syncNow()});
+document.addEventListener('visibilitychange',()=>{if(gcfg()){if(document.hidden){clearTimeout(syTimer);setTimeout(syncNow,50)}else syncNow()}});
 $('#bsync').onclick=()=>{const c=gcfg();let d=$('#syd');if(d){d.remove();return}
  d=document.createElement('div');d.id='syd';d.className='exp';d.style.cssText='margin:8px 0;max-width:620px';
  d.innerHTML=c?`<b>☁ GitHub 동기화 연결됨</b><p class="hint">Gist ID: ${esc(c.gid||'(생성 전)')}</p><button id="sy1">지금 동기화</button> <button id="sy2">연결 해제</button> <button id="sy3">닫기</button>`
