@@ -124,13 +124,13 @@ button,input,select,textarea{font-family:inherit}@media(max-width:600px){header 
    <label class="f">제한시간 <input type="number" id="tmin" min="1" max="300" value="100"> 분</label>
    <label class="f"><input type="checkbox" id="shuf"> 문제 섞기</label>
    <span class="f">필터</span><span class="chips" id="fltc"></span><select id="flt" style="display:none"><option value="all">전체</option><option value="wrong">지난 오답만</option><option value="star">★ 북마크만</option><option value="new">아직 안 푼 문제</option></select>
-  </div></div><div class="panel"><h2><b>④</b> 키워드 검색</h2><div class="row"><input type="search" id="kw" placeholder="예: 소속공인중개사  /  공백으로 여러 단어 입력 시 모두 포함된 문제만"><label class="f"><input type="checkbox" id="kwe"> 해설까지 검색</label><label class="f"><input type="checkbox" id="kwall"> 연도 선택 무시(전체 연도)</label></div><p class="hint" id="kwh">키워드를 입력하면 그 단어가 들어간 문제만 풀 수 있습니다. (과목 선택은 적용됩니다)</p></div><div class="panel"><h2><b>⑤</b> 랜덤 OK 퀴즈 <small>— 기출 보기 지문을 하나씩 뽑아 O/X로 풀기</small></h2>
+  </div></div><div class="panel"><h2><b>④</b> 키워드 검색</h2><div class="row"><input type="search" id="kw" placeholder="예: 소속공인중개사  /  공백으로 여러 단어 입력 시 모두 포함된 문제만"><label class="f"><input type="checkbox" id="kwe"> 해설까지 검색</label><label class="f"><input type="checkbox" id="kwall"> 연도 선택 무시(전체 연도)</label></div><p class="hint" id="kwh">키워드를 입력하면 그 단어가 들어간 문제만 풀 수 있습니다. (과목 선택은 적용됩니다)</p></div><div class="panel"><h2><b>⑤</b> 랜덤 OX 문제 <small>— 기출 보기 지문을 하나씩 뽑아 O/X로 풀기</small></h2>
   <div class="hint">과목</div><div class="chips" id="oqs"></div>
-  <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="oqn"></div>
+  <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="oqn"></div><div class="chips" style="margin-top:6px;align-items:center"><span class="hint">직접 입력</span> <input type="number" id="oqnc" min="1" max="500" style="width:80px"> <span class="hint">문항</span></div>
   <div class="hint" style="margin-top:8px">출제 유형</div><div class="chips" id="oqt"></div>
-  <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="oqy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="oqh"></p><p><button class="p" id="oqgo">OK 퀴즈 시작</button></p></div><div class="panel"><h2><b>⑥</b> 랜덤 기출문제 <small>— 과목을 고르면 ①에서 선택한 연도 범위에서 무작위로 출제 (②의 세부 분류도 적용)</small></h2>
+  <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="oqy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="oqh"></p><p><button class="p" id="oqgo">OX 문제 시작</button></p></div><div class="panel"><h2><b>⑥</b> 랜덤 기출문제 <small>— 과목을 고르면 ①에서 선택한 연도 범위에서 무작위로 출제 (②의 세부 분류도 적용)</small></h2>
   <div class="hint">과목</div><div class="chips" id="rss"></div>
-  <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="rsn"></div>
+  <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="rsn"></div><div class="chips" style="margin-top:6px;align-items:center"><span class="hint">직접 입력</span> <input type="number" id="rsnc" min="1" max="500" style="width:80px"> <span class="hint">문항</span></div>
   <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="rsy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="rsh"></p><p style="margin:0"><button class="p" id="rsgo">랜덤 문제 풀기</button></p></div></div>
 <div class="full"><div class="warn" id="note">⚠ 법령은 매년 개정됩니다. 과거 기출의 정답은 <b>출제 당시 법령 기준</b>이며, 현행 법령과 다를 수 있습니다. 개정 내용을 반영한 문항에는 <b>⚖ 법령 개정 반영</b> 표시와 종전·현행 비교가 해설에 있습니다.</div></div>
 <div class="full tools"><button id="bwrong">📕 오답노트</button><button id="brev">🔁 오늘의 복습</button><button id="bres" style="display:none">▶ 이어풀기</button><span class="sp"></span><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bsync" title="GitHub Gist로 기기 간 학습기록 동기화">☁ 동기화</button><span id="syst" class="hint"></span><button id="bexp">💾 기록 내보내기</button><button id="bimp">📂 기록 가져오기</button><input type="file" id="fimp" accept="application/json,.json" style="display:none"></div>
@@ -179,7 +179,7 @@ let rsAllY=false,oqAllY=false;
 function rsPool(){return ALL.filter(q=>(rsAllY||selY.has(q.y))&&selS.has(q.s)&&rsS.has(q.s)&&selG.has(q.g))}
 function rschips(){
  $('#rss').innerHTML=Object.entries(SUB).map(([k,v])=>`<span class="chip${rsS.has(k)&&selS.has(k)?' on':''}${selS.has(k)?'':' dis'}" data-rs="${k}">${v}</span>`).join('');
- $('#rsn').innerHTML=[5,10,15,20,30,40].map(n=>`<span class="chip${rsN===n?' on':''}" data-rn="${n}">${n}문항</span>`).join('');
+ {const e=$('#rsnc');if(e&&document.activeElement!==e)e.value=rsN}$('#rsn').innerHTML=[5,10,15,20,30,40].map(n=>`<span class="chip${rsN===n?' on':''}" data-rn="${n}">${n}문항</span>`).join('');
  $('#rsy').checked=rsAllY;$('#oqy').checked=oqAllY;const n=rsPool().length;$('#rsh').textContent=`출제 범위: ${rsAllY?'전체 연도(①의 연도 선택 무시)':'①에서 선택한 연도'} · 출제 가능 문제 ${n}문항${n<rsN?' (선택한 문항 수보다 적어 '+n+'문항만 출제)':''}`}
 function kws(){return ($('#kw').value||'').trim().split(/\s+/).filter(Boolean)}
 function pool(){const k=kws(),all=$('#kwall').checked;let p=ALL.filter(q=>((k.length&&all)||selY.has(q.y))&&selS.has(q.s)&&selG.has(q.g));const f=$('#flt').value;
@@ -316,11 +316,12 @@ $('#fzm').onclick=()=>fz(-1);$('#fzp').onclick=()=>fz(1);addEventListener('resiz
 document.addEventListener('keydown',e=>{if(!$('#quiz').offsetParent||/TEXTAREA|INPUT/.test(e.target.tagName))return;
  if(e.key>='1'&&e.key<='5')pick(+e.key);else if(e.key==='ArrowRight')mv(1);else if(e.key==='ArrowLeft')mv(-1);else if(/s/i.test(e.key))skip();else if(/e/i.test(e.key)&&!(mode==='exam'&&!graded))tgl()});
 
-/* ===== 랜덤 OK 퀴즈 ===== */
+/* ===== 랜덤 OX 문제 ===== */
+setTimeout(()=>{$('#oqnc').oninput=e=>{const v=Math.max(1,Math.min(500,parseInt(e.target.value)||0));if(!v)return;oqN=v;oqchips()};$('#rsnc').oninput=e=>{const v=Math.max(1,Math.min(500,parseInt(e.target.value)||0));if(!v)return;rsN=v;rschips()}},0);
 let oqS=new Set(['est','civ','law','pub','reg','tax']),oqN=10,oqT='mix',STM=null,OQ=null;
 function oqchips(){
  $('#oqs').innerHTML=Object.entries(SUB).map(([k,v])=>`<span class="chip${oqS.has(k)&&selS.has(k)?' on':''}${selS.has(k)?'':' dis'}" data-qs="${k}">${v}</span>`).join('');
- $('#oqn').innerHTML=[5,10,15,20,30,50].map(n=>`<span class="chip${oqN===n?' on':''}" data-qn="${n}">${n}문항</span>`).join('');
+ {const e=$('#oqnc');if(e&&document.activeElement!==e)e.value=oqN}$('#oqn').innerHTML=[5,10,15,20,30,40].map(n=>`<span class="chip${oqN===n?' on':''}" data-qn="${n}">${n}문항</span>`).join('');
  $('#oqt').innerHTML=[['mix','O·X 섞어서'],['o','옳은 지문만(O)'],['x','틀린 지문만(X)']].map(([k,v])=>`<span class="chip${oqT===k?' on':''}" data-qt="${k}">${v}</span>`).join('');
  const ys=selY.size?selY:new Set(years);const n=oqPool().length;
  $('#oqh').textContent=`출제 범위: ${oqAllY||!selY.size?'전체 연도':[...selY].sort().join('·')+'년'}(${oqAllY?'①의 연도 선택 무시':'①에서 선택한 연도'}, ②의 세부 분류 적용) · 가능한 지문 ${n}개`}
@@ -352,11 +353,11 @@ function oqStart(){
 function oqRender(){
  const o=OQ,el=$('#oqc');
  if(o.i>=o.l.length){const p=o.r/o.l.length*100;
-  el.innerHTML=`<h2>OK 퀴즈 결과</h2><div class="score ${p>=60?'pass':'fail'}">${o.r} / ${o.l.length} <small style="font-size:18px">(${p.toFixed(0)}%)</small></div>`+
+  el.innerHTML=`<h2>OX 문제 결과</h2><div class="score ${p>=60?'pass':'fail'}">${o.r} / ${o.l.length} <small style="font-size:18px">(${p.toFixed(0)}%)</small></div>`+
   (o.w.length?`<h3>틀린 지문 복습</h3>`+o.w.map(x=>`<div class="exp" style="margin:8px 0"><div class="oqctx">${label(x.q)} ${x.q.n}번 · ${SUB[x.q.s]}</div><div class="oqs" style="font-size:16px">${esc(x.txt)}</div><div class="ans" style="color:${x.truth?'var(--ok)':'var(--no)'}">정답: ${x.truth?'O (옳은 지문)':'X (틀린 지문)'}</div><p>${esc((window.EXPL||{})[x.q.id]||'')}</p></div>`).join(''):'<p>🎉 모두 맞혔습니다!</p>')+
   `<p><button class="p" onclick="oqStart()">같은 조건으로 다시</button> <button onclick="oqQuit()">처음으로</button></p>`;scrollTo(0,0);return}
  const x=o.l[o.i],a=o.a;
- let h=`<div class="meta"><b>OK 퀴즈 ${o.i+1} / ${o.l.length}</b><b class="yb">📅 ${label(x.q)}</b><span>${SUB[x.q.s]}</span><span>맞힌 개수 ${o.r}</span><span style="flex:1"></span><button onclick="oqQuit()">나가기</button></div>
+ let h=`<div class="meta"><b>OX 문제 ${o.i+1} / ${o.l.length}</b><b class="yb">📅 ${label(x.q)}</b><span>${SUB[x.q.s]}</span><span>맞힌 개수 ${o.r}</span><span style="flex:1"></span><button onclick="oqQuit()">나가기</button></div>
  <div class="oqctx">문제 맥락: ${esc(x.head)}</div><div class="oqs">${esc(x.txt)}</div><div class="hint">위 지문은 옳은가요? (키보드: O / X)</div>
  <div class="oqb"><button onclick="oqAns(true)"${a!==null?' disabled':''} style="color:var(--ok)">O</button><button onclick="oqAns(false)"${a!==null?' disabled':''} style="color:var(--no)">X</button></div>`;
  if(a!==null){const ok=a===x.truth,ex=(window.EXPL||{})[x.q.id],ox=(window.OEX||{})[x.q.id];
