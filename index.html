@@ -133,7 +133,7 @@ button,input,select,textarea{font-family:inherit}@media(max-width:600px){header 
   <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="rsn"></div>
   <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="rsy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="rsh"></p><p style="margin:0"><button class="p" id="rsgo">랜덤 문제 풀기</button></p></div></div>
 <div class="full"><div class="warn" id="note">⚠ 법령은 매년 개정됩니다. 과거 기출의 정답은 <b>출제 당시 법령 기준</b>이며, 현행 법령과 다를 수 있습니다. 개정 내용을 반영한 문항에는 <b>⚖ 법령 개정 반영</b> 표시와 종전·현행 비교가 해설에 있습니다.</div></div>
-<div class="full tools"><button id="bwrong">📕 오답노트</button><button id="brev">🔁 오늘의 복습</button><button id="bres" style="display:none">▶ 이어풀기</button><span class="sp"></span><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bexp">💾 기록 내보내기</button><button id="bimp">📂 기록 가져오기</button><input type="file" id="fimp" accept="application/json,.json" style="display:none"></div>
+<div class="full tools"><button id="bwrong">📕 오답노트</button><button id="brev">🔁 오늘의 복습</button><button id="bres" style="display:none">▶ 이어풀기</button><span class="sp"></span><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bsync" title="GitHub Gist로 기기 간 학습기록 동기화">☁ 동기화</button><span id="syst" class="hint"></span><button id="bexp">💾 기록 내보내기</button><button id="bimp">📂 기록 가져오기</button><input type="file" id="fimp" accept="application/json,.json" style="display:none"></div>
 <div class="full startbar"><span class="cnt" id="cnt"></span><span class="sp"></span><button id="stat">내 기록 보기</button><button class="p" id="go" style="padding:11px 30px;font-size:1.06em">문제 풀기 시작</button></div>
 </section>
 <div id="bar"><span id="timer">--:--</span><button id="pause">일시정지</button><div class="prog"><i id="pi"></i></div><span id="pt" class="hint"></span><button id="grade" class="p">채점하기</button><button id="reset">리셋</button><button id="prq" title="이 문제 세트를 인쇄/PDF로 저장">🖨</button><button id="quit">나가기</button></div>
@@ -147,7 +147,7 @@ button,input,select,textarea{font-family:inherit}@media(max-width:600px){header 
 const SUB={est:'부동산학개론',civ:'민법 및 민사특별법',law:'공인중개사법·중개실무',pub:'부동산공법',reg:'부동산공시법',tax:'부동산세법'};
 const STAGES=[['1차 시험',['est','civ']],['2차 시험',['law','pub','reg','tax']]];
 const $=s=>document.querySelector(s),C='①②③④⑤';
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if((k==='rec'||k==='star'||k==='memo')&&window.syncHook)window.syncHook()}};
 let selY=new Set(),selS=new Set(['est','civ','law','pub','reg','tax']),mode='study',Q=[],A={},SK={},EX={},cur=0,graded=false,tleft=0,tint=null,paused=false;
 const SUBG={est:{e_1:'제1편 부동산학 총론',e_2:'제2편 부동산경제론',e_3:'제3편 부동산시장론',e_4:'제4편 부동산정책론',e_5:'제5편 부동산투자론',e_6:'제6편 부동산금융론',e_7:'제7편 부동산개발 및 관리론',e_8:'제8편 부동산감정평가론'},civ:{c_1:'제1편 민법총칙',c_2:'제2편 물권법',c_3:'제3편 계약법',c_4:'제4편 민사특별법'},law:{agent:'제1편 공인중개사법',report:'제2편 부동산 거래신고법',prac:'제3편 중개실무'},pub:{plan:'제1편 국토계획법',dev:'제2편 도시개발법',redev:'제3편 도시정비법',housing:'제4편 주택법',build:'제5편 건축법',farm:'제6편 농지법'},reg:{cad:'제1편 공간정보관리법(지적)',regi:'제2편 부동산등기법'},tax:{gen:'제1편 조세총론',local:'제2편 지방세',nat:'제3편 국세'}};
 let selG=new Set(Object.values(SUBG).flatMap(o=>Object.keys(o)));
@@ -441,6 +441,40 @@ $('#fimp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
   Object.entries(o.rec||{}).forEach(([k,v])=>{const c=REC[k];if(!c||(v.d||0)>(c.d||0))REC[k]=v});
   Object.assign(STAR,o.star||{});Object.entries(o.memo||{}).forEach(([k,v])=>{if(!MEMO[k])MEMO[k]=v});
   LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);chips();alert('가져오기를 완료했습니다.')}catch(x){alert('올바른 학습기록 파일이 아닙니다.')}};r.readAsText(f)};
+
+/* GitHub Gist 동기화 */
+const GF='gosi-records.json';let syncing=false,syTimer=null,syOn=false;
+const gcfg=()=>LS.get('gh',null);
+function syStatus(t){const e=$('#syst');if(e)e.textContent=t}
+async function gh(path,opt){const c=gcfg();const r=await fetch('https://api.github.com'+path,Object.assign({},opt||{},{headers:{'Authorization':'Bearer '+c.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'}}));if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+function mergeRec(o){let ch=false;
+ Object.entries(o.rec||{}).forEach(([k,v])=>{const c=REC[k];if(!c||(v.d||0)>(c.d||0)){REC[k]=v;ch=true}});
+ Object.entries(o.star||{}).forEach(([k,v])=>{if(!STAR[k]){STAR[k]=v;ch=true}});
+ Object.entries(o.memo||{}).forEach(([k,v])=>{if(!MEMO[k]){MEMO[k]=v;ch=true}});return ch}
+async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=true;syStatus('☁ 동기화 중…');
+ try{
+  if(!c.gid){const l=await gh('/gists?per_page=100');const f=l.find(g=>g.files&&g.files[GF]);if(f){c.gid=f.id;LS.set('gh',c)}}
+  if(c.gid){const g=await gh('/gists/'+c.gid);const fl=g.files&&g.files[GF];if(fl){let txt=fl.content;if(fl.truncated){txt=await (await fetch(fl.raw_url)).text()}
+    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);try{chips()}catch(e){}}}}
+  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,memo:MEMO});
+  if(c.gid)await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:body}}})});
+  else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'공인중개사 기출 학습기록(자동 동기화)',public:false,files:{[GF]:{content:body}}})});c.gid=g.id;LS.set('gh',c)}
+  syStatus('☁ 동기화됨 ✓ '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){syStatus(e.status===401?'☁ 토큰 오류(재연결 필요)':!navigator.onLine?'☁ 오프라인(나중에 동기화)':'☁ 동기화 실패('+(e.message||'')+')')}
+ finally{syncing=false}}
+window.syncHook=()=>{if(syncing||!gcfg())return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,4000)};
+addEventListener('online',()=>{if(gcfg())syncNow()});
+$('#bsync').onclick=()=>{const c=gcfg();let d=$('#syd');if(d){d.remove();return}
+ d=document.createElement('div');d.id='syd';d.className='exp';d.style.cssText='margin:8px 0;max-width:620px';
+ d.innerHTML=c?`<b>☁ GitHub 동기화 연결됨</b><p class="hint">Gist ID: ${esc(c.gid||'(생성 전)')}</p><button id="sy1">지금 동기화</button> <button id="sy2">연결 해제</button> <button id="sy3">닫기</button>`
+ :`<b>☁ GitHub Gist 동기화</b><p class="hint">GitHub → Settings → Developer settings → Personal access tokens (classic) 에서 <b>gist</b> 권한만 체크해 만든 토큰(ghp_…)을 붙여넣으세요. 토큰은 이 기기 브라우저에만 저장됩니다.</p><input type="password" id="syt" placeholder="ghp_..." style="width:100%;padding:8px;margin:6px 0"><button class="p" id="sy0">연결</button> <button id="sy3">닫기</button>`;
+ $('#bsync').closest('.tools').after(d);
+ const q=i=>d.querySelector(i);
+ if(q('#sy0'))q('#sy0').onclick=()=>{const t=q('#syt').value.trim();if(!t)return;LS.set('gh',{tok:t,gid:''});d.remove();syncNow()};
+ if(q('#sy1'))q('#sy1').onclick=()=>{d.remove();syncNow()};
+ if(q('#sy2'))q('#sy2').onclick=()=>{localStorage.removeItem('gh');syStatus('');d.remove()};
+ q('#sy3').onclick=()=>d.remove()};
+if(gcfg())setTimeout(syncNow,800);
 /* 인쇄 */
 function printSet(L,ask){if(!L.length){alert('인쇄할 문제가 없습니다.');return}
  if(L.length>300&&!confirm(`${L.length}문항은 분량이 많습니다(약 ${Math.ceil(L.length/3)}쪽 이상). 계속할까요?`))return;
