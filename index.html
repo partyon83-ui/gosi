@@ -262,7 +262,7 @@ body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;paddi
 const SUB={est:'부동산학개론',civ:'민법 및 민사특별법',law:'공인중개사법·중개실무',pub:'부동산공법',reg:'부동산공시법',tax:'부동산세법'};
 const STAGES=[['1차 시험',['est','civ']],['2차 시험',['law','pub','reg','tax']]];
 const $=s=>document.querySelector(s),C='①②③④⑤';
-const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='sess'&&v===null){try{localStorage.setItem('sessdel',Date.now())}catch(e){}}if((k==='rec'||k==='star'||k==='memo'||k==='sess'||k==='stard'||k==='memot')&&window.syncHook)window.syncHook()}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(k==='sess'&&v===null){try{localStorage.setItem('sessdel',Date.now())}catch(e){}}if((k==='rec'||k==='star'||k==='memo'||k==='sess'||k==='stard'||k==='memot'||k==='ui')&&window.syncHook)window.syncHook()}};
 let selY=new Set(),selS=new Set(['est','civ','law','pub','reg','tax']),mode='study',Q=[],A={},SK={},EX={},cur=0,graded=false,tleft=0,tint=null,paused=false;
 const SUBG={est:{e_1:'제1편 부동산학 총론',e_2:'제2편 부동산경제론',e_3:'제3편 부동산시장론',e_4:'제4편 부동산정책론',e_5:'제5편 부동산투자론',e_6:'제6편 부동산금융론',e_7:'제7편 부동산개발 및 관리론',e_8:'제8편 부동산감정평가론'},civ:{c_1:'제1편 민법총칙',c_2:'제2편 물권법',c_3:'제3편 계약법',c_4:'제4편 민사특별법'},law:{agent:'제1편 공인중개사법',report:'제2편 부동산 거래신고법',prac:'제3편 중개실무'},pub:{plan:'제1편 국토계획법',dev:'제2편 도시개발법',redev:'제3편 도시정비법',housing:'제4편 주택법',build:'제5편 건축법',farm:'제6편 농지법'},reg:{cad:'제1편 공간정보관리법(지적)',regi:'제2편 부동산등기법'},tax:{gen:'제1편 조세총론',local:'제2편 지방세',nat:'제3편 국세'}};
 let selG=new Set(Object.values(SUBG).flatMap(o=>Object.keys(o)));
@@ -315,7 +315,7 @@ document.addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c|
  else if(c.dataset.f)$('#flt').value=c.dataset.f;
  else if(c.dataset.m)mode=c.dataset.m;
  $('#tmin').dataset.u='';chips()});
-$('#tmin').oninput=e=>e.target.dataset.u='1';$('#flt').onchange=chips;$('#kw').oninput=()=>{$('#tmin').dataset.u='';chips()};$('#kwe').onchange=$('#kwall').onchange=()=>{$('#tmin').dataset.u='';chips()};
+$('#tmin').oninput=e=>{e.target.dataset.u='1';window._tmU=e.target.value;uiSave()};$('#flt').onchange=chips;$('#kw').oninput=()=>{$('#tmin').dataset.u='';chips()};$('#kwe').onchange=$('#kwall').onchange=()=>{$('#tmin').dataset.u='';chips()};
 const okAns=(q,v)=>q.a==null?null:(q.a==='*'?v>0:q.a.includes(String(v)));
 const ansTxt=q=>q.a==null?'정답 미확정':q.a==='*'?'전항 정답':q.a.split('').map(c=>C[c-1]).join(' 또는 ');
 function start(list){
@@ -590,6 +590,7 @@ async function gh(path,opt){const c=gcfg();const r=await fetch('https://api.gith
 function sessT(){const x=LS.get('sess',null);return x?(x.t||0):(+localStorage.getItem('sessdel')||0)}
 function mergeRec(o){let ch=false;
  if((o.st||0)>sessT()){if(o.sess){localStorage.setItem('sess',JSON.stringify(o.sess))}else{localStorage.removeItem('sess');localStorage.setItem('sessdel',o.st)}ch=true}
+ if(o.ui&&(o.uit||0)>(+localStorage.getItem('uit')||0)){try{localStorage.setItem('ui',JSON.stringify(o.ui));localStorage.setItem('uit',o.uit)}catch(e){}window._uiNew=o.ui;ch=true}
  Object.entries(o.rec||{}).forEach(([k,v])=>{const c=REC[k];if(!c||(v.d||0)>(c.d||0)){REC[k]=v;ch=true}});
  {const rs=o.star||{},rd=o.stard||{};new Set([...Object.keys(STAR),...Object.keys(STARD),...Object.keys(rs),...Object.keys(rd)]).forEach(k=>{
   const lA=STAR[k]?(+STAR[k]||1):0,rA=rs[k]?(+rs[k]||1):0,add=Math.max(lA,rA),del=Math.max(STARD[k]||0,rd[k]||0),had=!!STAR[k];
@@ -603,8 +604,8 @@ async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=tr
  try{
   if(!c.gid){const l=await gh('/gists?per_page=100');const f=l.find(g=>g.files&&g.files[GF]);if(f){c.gid=f.id;LS.set('gh',c)}}
   if(c.gid){const g=await gh('/gists/'+c.gid);const fl=g.files&&g.files[GF];if(fl){let txt=fl.content;if(fl.truncated){txt=await (await fetch(fl.raw_url)).text()}
-    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);LS.set('stard',STARD);LS.set('memot',MEMOT);try{chips()}catch(e){}}}}
-  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,stard:STARD,memo:MEMO,memot:MEMOT,sess:LS.get('sess',null),st:sessT()});
+    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);LS.set('stard',STARD);LS.set('memot',MEMOT);try{if(window._uiNew){uiApply(window._uiNew);window._uiNew=null}else chips()}catch(e){}}}}
+  const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,stard:STARD,memo:MEMO,memot:MEMOT,sess:LS.get('sess',null),st:sessT(),ui:LS.get('ui',null),uit:+localStorage.getItem('uit')||0});
   if(c.gid)await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:body}}})});
   else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'공인중개사 기출 학습기록(자동 동기화)',public:false,files:{[GF]:{content:body}}})});c.gid=g.id;LS.set('gh',c)}
   syStatus('☁ 동기화됨 ✓ '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
@@ -636,7 +637,23 @@ addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 $('#bprn').onclick=()=>printSet(pool(),true);
 $('#prq').onclick=()=>printSet(Q.slice(),true);
 
-selY=new Set([years[0]]);chips();
+/* 설정(연도·과목·탭 옵션) 유지·동기화 */
+let UIAP=false;
+function uiGet(){const t=$('#tmin');return{y:[...selY],s:[...selS],g:[...selG],mode,tm:$('#tm').checked,shuf:$('#shuf').checked,flt:$('#flt').value,kw:$('#kw').value,kwe:$('#kwe').checked,kwall:$('#kwall').checked,oqS:[...oqS],oqN,oqT,oqy:oqAllY,rsS:[...rsS],rsN,rsy:rsAllY,tmin:(t.dataset.u==='1'&&window._tmU&&t.value===window._tmU)?+t.value:null}}
+function uiSave(){if(UIAP)return;try{const s=JSON.stringify(uiGet());if(s===localStorage.getItem('ui')||(localStorage.getItem('ui')===null&&s===window._uiDef))return;localStorage.setItem('uit',Date.now());localStorage.setItem('ui',s);if(window.syncHook)window.syncHook()}catch(e){}}
+function uiApply(o){UIAP=true;try{const A=(a,f)=>new Set((a||[]).filter(f));
+ selY=A(o.y,y=>years.includes(y));selS=A(o.s,s=>SUB[s]);selG=A(o.g,g=>Object.values(SUBG).some(x=>g in x));
+ if(o.mode==='study'||o.mode==='exam')mode=o.mode;
+ $('#tm').checked=o.tm!==false;$('#shuf').checked=!!o.shuf;if(['all','wrong','star','new'].includes(o.flt))$('#flt').value=o.flt;
+ $('#kw').value=o.kw||'';$('#kwe').checked=!!o.kwe;$('#kwall').checked=!!o.kwall;
+ oqS=A(o.oqS,s=>SUB[s]);if(o.oqN>0)oqN=o.oqN;if(['mix','o','x'].includes(o.oqT))oqT=o.oqT;oqAllY=!!o.oqy;
+ rsS=A(o.rsS,s=>SUB[s]);if(o.rsN>0)rsN=o.rsN;rsAllY=!!o.rsy;
+ const t=$('#tmin');if(o.tmin>0){t.value=o.tmin;t.dataset.u='1';window._tmU=String(o.tmin)}else t.dataset.u='';
+ }catch(e){console.error(e)}
+ try{chips()}finally{UIAP=false}}
+const _c2=chips;chips=function(){_c2();uiSave()};
+['#tm','#shuf'].forEach(i=>$(i).addEventListener('change',uiSave));
+{const u=LS.get('ui',null);if(u)uiApply(u);else{selY=new Set([years[0]]);UIAP=true;try{chips()}finally{UIAP=false}window._uiDef=JSON.stringify(uiGet())}}
 </script>
 </body>
 </html>
