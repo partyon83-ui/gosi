@@ -227,6 +227,7 @@ body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;paddi
 .xcore{margin:4px 0 8px;white-space:pre-wrap}.xtg{display:inline-block;font-size:.76em;font-weight:700;border-radius:6px;padding:0 7px;margin-right:6px;vertical-align:1px}.x0{background:var(--pri);color:var(--pri-ink)}.x1{background:var(--card);color:var(--pri);border:1px solid var(--line)}
 .xblk{margin:10px 0}.xol{list-style:none;padding:0;margin:6px 0 0}.xol li{display:flex;gap:7px;align-items:baseline;padding:2px 0;font-size:.94em}.xcn{min-width:1.3em}.xok{font-size:.74em;font-weight:700;border-radius:5px;padding:0 6px;white-space:nowrap;flex:none}.xok.y{background:var(--okbg);color:var(--ok)}.xok.n{background:var(--nobg);color:var(--no)}
 .xmemo{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.92em;font-weight:600}
+#bsync{min-width:8.4em;text-align:center;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -261,7 +262,7 @@ body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;paddi
   <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="rsy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="rsh"></p><p style="margin:0"><button class="p" id="rsgo">랜덤 문제 풀기</button></p></div>
 <div class="panel"><h2><b>⑦</b> 모의고사 <small>— 실제 시험 구성·시간·합격 기준</small></h2><div class="hint">시험 구성</div><div class="chips" id="mkt"></div><div class="hint" style="margin-top:8px">출제 방식</div><div class="chips" id="mkm"></div><div class="row" id="mkyr" style="margin-top:8px"><label class="f">회차 <select id="mky"></select></label></div><p class="hint" id="mkh"></p><p style="margin:0"><button class="p" id="mkgo">모의고사 시작</button></p></div></div>
 <div class="full"><div class="warn" id="note">⚠ 법령은 매년 개정됩니다. 과거 기출의 정답은 <b>출제 당시 법령 기준</b>이며, 현행 법령과 다를 수 있습니다. 개정 내용을 반영한 문항에는 <b>⚖ 법령 개정 반영</b> 표시와 종전·현행 비교가 해설에 있습니다.</div></div>
-<div class="tools" id="tools"><button id="bwrong" style="display:none">📕 오답노트</button><button id="brev" style="display:none">🔁 오늘의 복습</button><button id="bres" style="display:none">▶ 이어풀기</button><span class="sp"></span><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bsync" title="GitHub Gist로 기기 간 학습기록 동기화">☁ 동기화</button><span id="syst" class="hint"></span><button id="bexp">💾 기록 내보내기</button><button id="bimp">📂 기록 가져오기</button><input type="file" id="fimp" accept="application/json,.json" style="display:none"></div>
+<div class="tools" id="tools"><button id="bwrong" style="display:none">📕 오답노트</button><button id="brev" style="display:none">🔁 오늘의 복습</button><button id="bres" style="display:none">▶ 이어풀기</button><span class="sp"></span><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bsync" title="GitHub Gist로 기기 간 학습기록 동기화">☁ 동기화</button><span id="syst" style="display:none"></span><button id="bexp">💾 기록 내보내기</button><button id="bimp">📂 기록 가져오기</button><input type="file" id="fimp" accept="application/json,.json" style="display:none"></div>
 </section>
 <div id="bar"><span id="timer">--:--</span><button id="pause">일시정지</button><div class="prog"><i id="pi"></i></div><span id="pt" class="hint"></span><button id="grade" class="p">채점하기</button><button id="reset">리셋</button><button id="prq" title="이 문제 세트를 인쇄/PDF로 저장">🖨</button><button id="quit">나가기</button></div>
 <section id="quiz"><div class="qc" id="qc"></div><aside class="nav"><h2 class="nh"><b>#</b> 문제 번호</h2><div class="qst" id="qst"></div><div class="grid" id="grid"></div><div class="leg">파랑=답 선택(시험모드) · 초록=정답 · 빨강=오답 · 노랑=건너뜀 · ★=북마크<br>단축키: 1~5 선택 · ←/→ 이동 · S 건너뛰기 · E 해설</div></aside></section>
@@ -454,7 +455,7 @@ function result(){
 const _s=start;start=function(l){window._mock=null;if(l==='wrong'){const w=Q.filter(q=>q.a!=null&&!(A[q.id]&&okAns(q,A[q.id])));return _s(w)}return _s(l)};
 $('#reset').onclick=()=>{if(!confirm('답안·건너뛰기·타이머를 모두 초기화하고 처음부터 다시 풀까요?'))return;{const m=window._mock;start(Q.slice());window._mock=m}};
 $('#quit').onclick=()=>{try{if(!graded&&Object.keys(A).length)saveSess()}catch(e){}quit()};
-function quit(){clearInterval(tint);try{$('#oq').style.display='none'}catch(e){}scrollTo(0,0);$('#bar').style.display=$('#quiz').style.display=$('#res').style.display='none';$('#setup').style.display='';$('#hero').style.display='';chips()}
+function quit(){clearInterval(tint);try{$('#oq').style.display='none'}catch(e){}scrollTo(0,0);$('#bar').style.display=$('#quiz').style.display=$('#res').style.display='none';$('#setup').style.display='';$('#hero').style.display='';try{if(window._uiNew){uiApply(window._uiNew);window._uiNew=null}}catch(e){}chips()}
 $('#go').onclick=()=>start();
 $('#stat').onclick=()=>{
  const S={},G={};let tot=0,wr=0;
@@ -632,7 +633,7 @@ function saveSess(){try{if(!Q.length||graded||$('#quiz').style.display==='none')
 addEventListener('pagehide',saveSess);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSess()});
 $('#bres').onclick=()=>{const s=LS.get('sess',null);if(!s)return;const L=s.ids.map(i=>QM[i]).filter(Boolean);if(!L.length)return;
  Q=L;A=s.A||{};SK=s.SK||{};EX=s.EX||{};ELIM={};HL=[];cur=Math.min(s.cur||0,L.length-1);graded=false;paused=false;mode=s.mode||'study';
- $('#setup').style.display='none';$('#res').style.display='none';$('#bar').style.display='flex';$('#quiz').style.display='grid';
+ $('#hero').style.display='none'; $('#setup').style.display='none';$('#res').style.display='none';$('#bar').style.display='flex';$('#quiz').style.display='grid';
  $('#grade').style.display=mode==='exam'?'':'none';$('#reset').disabled=false;clearInterval(tint);
  if(s.tm){tleft=Math.max(1,s.tleft||60);$('#tm').checked=true;tick();tint=setInterval(tick,1000);$('#timer').style.display='';$('#pause').style.display=''}
  else{$('#timer').style.display='none';$('#pause').style.display='none'}
@@ -671,7 +672,7 @@ mkchips();
 /* GitHub Gist 동기화 */
 const GF='gosi-records.json';let syncing=false,syTimer=null,syOn=false;
 const gcfg=()=>LS.get('gh',null);
-function syStatus(t){const e=$('#syst');if(e)e.textContent=t}
+function syStatus(t){const b=$('#bsync');if(!b)return;const short=/중…/.test(t)?'☁ 동기화 중':/✓/.test(t)?'☁ 완료 ✓':/오프라인/.test(t)?'⚠ 오프라인':/토큰/.test(t)?'⚠ 재연결 필요':'⚠ 동기화 실패';b.textContent=short;b.title=t}
 async function gh(path,opt){const c=gcfg();const r=await fetch('https://api.github.com'+path,Object.assign({},opt||{},{headers:{'Authorization':'Bearer '+c.tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'}}));if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
 function sessT(){const x=LS.get('sess',null);return x?(x.t||0):(+localStorage.getItem('sessdel')||0)}
 function mergeRec(o){let ch=false;
@@ -691,7 +692,7 @@ async function syncNow(){const c=gcfg();if(!c||!c.tok||syncing)return;syncing=tr
  try{
   if(!c.gid){const l=await gh('/gists?per_page=100');const f=l.find(g=>g.files&&g.files[GF]);if(f){c.gid=f.id;LS.set('gh',c)}}
   if(c.gid){const g=await gh('/gists/'+c.gid);const fl=g.files&&g.files[GF];if(fl){let txt=fl.content;if(fl.truncated){txt=await (await fetch(fl.raw_url)).text()}
-    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);LS.set('stard',STARD);LS.set('memot',MEMOT);try{if(window._uiNew){uiApply(window._uiNew);window._uiNew=null}else chips()}catch(e){}}}}
+    const o=JSON.parse(txt);if(o.app==='gongin-quiz'&&mergeRec(o)){LS.set('rec',REC);LS.set('star',STAR);LS.set('memo',MEMO);LS.set('stard',STARD);LS.set('memot',MEMOT);try{if($('#quiz').style.display!=='grid'&&!(window.OQ&&$('#oq')&&$('#oq').style.display==='block')){if(window._uiNew){uiApply(window._uiNew);window._uiNew=null}else chips()}}catch(e){}}}}
   const body=JSON.stringify({app:'gongin-quiz',v:1,at:new Date().toISOString(),rec:REC,star:STAR,stard:STARD,memo:MEMO,memot:MEMOT,hist:HIST,sess:LS.get('sess',null),st:sessT(),ui:LS.get('ui',null),uit:+localStorage.getItem('uit')||0});
   if(c.gid)await gh('/gists/'+c.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:body}}})});
   else{const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'공인중개사 기출 학습기록(자동 동기화)',public:false,files:{[GF]:{content:body}}})});c.gid=g.id;LS.set('gh',c)}
