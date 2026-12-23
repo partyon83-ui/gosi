@@ -228,6 +228,10 @@ body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;paddi
 .xblk{margin:10px 0}.xol{list-style:none;padding:0;margin:6px 0 0}.xol li{display:flex;gap:7px;align-items:baseline;padding:2px 0;font-size:.94em}.xcn{min-width:1.3em}.xok{font-size:.74em;font-weight:700;border-radius:5px;padding:0 6px;white-space:nowrap;flex:none}.xok.y{background:var(--okbg);color:var(--ok)}.xok.n{background:var(--nobg);color:var(--no)}
 .xmemo{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.92em;font-weight:600}
 #bsync{min-width:8.4em;text-align:center;white-space:nowrap}
+@media(max-width:600px){header{flex-wrap:wrap;row-gap:6px}header h1{flex:1 1 calc(100% - 50px)}header h1 small{display:none}
+header .stgt{flex:1 1 0;min-width:0;display:flex}header .stgt button{flex:1;white-space:nowrap;padding:6px 4px;font-size:.92em}
+header .fz{flex:none;gap:0}header .fz .v{display:none}header .fz button{padding:6px 9px}
+header #ch,header #dm{flex:none;padding:6px 10px;min-width:0}header #ch .ct{display:none}}
 </style>
 </head>
 <body>
@@ -236,7 +240,7 @@ body:has(#bar[style*="display: flex"]) #bar{top:0;flex-wrap:nowrap;gap:5px;paddi
  <h1>공인중개사 기출 문제풀이<small>1·2차 · 제27~37회 · 2016~2026 · 11개년</small></h1>
  <div class="stgt"><button id="t1" data-st="0">1차시험</button><button id="t2" data-st="1">2차시험</button></div>
  <div class="fz" title="글자 크기"><button id="fzm" aria-label="글자 작게">가−</button><span class="v" id="fzv">100%</span><button id="fzp" aria-label="글자 크게">가+</button></div>
- <button id="ch" title="핵심 암기표" aria-label="핵심 암기표">📋 암기표</button>
+ <button id="ch" title="핵심 암기표" aria-label="핵심 암기표">📋<span class="ct"> 암기표</span></button>
  <button id="dm" title="다크모드" aria-label="다크모드 전환">🌓</button>
 </header>
 <main>
