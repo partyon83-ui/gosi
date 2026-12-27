@@ -275,6 +275,7 @@ header #ch,header #dm{flex:none;padding:6px 10px;min-width:0}header #ch .ct{disp
 body:has(#bar[style*="display: flex"]) #bar{flex-wrap:wrap}#bar button{padding:6px 9px;white-space:nowrap;font-size:min(.88em,16px)}#bar .prog{min-width:20px}#timer{font-size:min(1em,17px)}.stgt button{font-size:min(.9em,14.5px);padding:6px 6px;white-space:nowrap}#ch,#dm{font-size:min(1em,17px)}.hcard h2{font-size:min(1.35em,24px)}
 }
 @media(max-width:380px){.tools .tr2 button{white-space:normal;word-break:keep-all;line-height:1.3;font-size:11.5px;padding:5px 1px}#bar{gap:4px}#bar button{padding:6px 7px;font-size:.84em}#timer{font-size:.9em}.act button{padding-left:6px;padding-right:6px;font-size:.92em}}
+.hcard h2{white-space:nowrap}.hcard .upd{position:relative;margin-top:12px;font-size:.76em;opacity:.8;font-variant-numeric:tabular-nums}@media(max-width:600px){.hcard h2{font-size:min(1.35em,5.4vw,24px)}}
 </style>
 </head>
 <body>
@@ -308,7 +309,7 @@ body:has(#bar[style*="display: flex"]) #bar{flex-wrap:wrap}#bar button{padding:6
   <div class="hint" style="margin-top:8px">문항 수</div><div class="chips" id="rsn"></div><div class="chips" style="margin-top:6px;align-items:center"><span class="hint">직접 입력</span> <input type="number" aria-label="랜덤 문항 수" id="rsnc" min="1" max="500" style="width:80px"> <span class="hint">문항</span></div>
   <p style="margin:8px 0 0"><label class="f"><input type="checkbox" id="rsy"> 연도 선택 무시(전체 연도)</label></p><p class="hint" id="rsh"></p><p style="margin:0"><button class="p" id="rsgo">랜덤 문제 풀기</button></p></div>
 <div class="panel"><h2><b>⑦</b> 모의고사 <small>— 실제 시험 구성·시간·합격 기준</small></h2><div class="hint">시험 구성</div><div class="chips" id="mkt"></div><div class="hint" style="margin-top:8px">출제 방식</div><div class="chips" id="mkm"></div><div class="row" id="mkyr" style="margin-top:8px"><label class="f">회차 <select id="mky"></select></label></div><p class="hint" id="mkh"></p><p style="margin:0"><button class="p" id="mkgo">모의고사 시작</button></p></div></div>
-<div class="full"><div class="warn" id="note">⚠ 법령은 매년 개정됩니다. 정답은 <b>공식 최종정답(출제 당시 법령)</b>을 기본으로 하고, 확인된 개정 사항은 지문이나 정답을 현행법에 맞게 고쳤습니다. 고친 문항에는 <b>⚖ 법령 개정 반영</b> 표시와 종전·현행 비교가 해설에 있습니다. 모든 조문을 대조한 것은 아니니 시험 전 최신 법령을 확인하세요. <small>(자료 갱신: 2026-12-27)</small></div></div>
+<div class="full"><div class="warn" id="note">⚠ 법령은 매년 개정됩니다. 정답은 <b>공식 최종정답(출제 당시 법령)</b>을 기본으로 하고, 확인된 개정 사항은 지문이나 정답을 현행법에 맞게 고쳤습니다. 고친 문항에는 <b>⚖ 법령 개정 반영</b> 표시와 종전·현행 비교가 해설에 있습니다. 모든 조문을 대조한 것은 아니니 시험 전 최신 법령을 확인하세요.</div></div>
 <div class="tools" id="tools"><div class="tr2"><button id="bprn" title="현재 선택된 문제를 인쇄/PDF로 저장">🖨 인쇄·PDF</button><button id="bsync" title="GitHub Gist로 기기 간 학습기록 동기화">☁ 동기화</button><span id="syst" style="display:none"></span><button id="bexp">💾 내보내기</button><button id="bimp">📂 가져오기</button><input type="file" aria-label="기록 파일 선택" id="fimp" accept="application/json,.json" style="display:none"></div></div>
 </section>
 <div id="bar"><span id="timer">--:--</span><button id="pause">일시정지</button><div class="prog"><i id="pi"></i></div><span id="pt" class="hint"></span><button id="grade" class="p">채점하기</button><button id="reset">리셋</button><button id="prq" title="이 문제 세트를 인쇄/PDF로 저장">🖨</button><button id="quit">나가기</button></div>
@@ -23553,6 +23554,10 @@ document.addEventListener('keydown',e=>{if(!OQ||$('#oq').style.display==='none')
 /* ===== 대시보드 ===== */
 
 const BLD='<svg class="bld" viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="3"><path d="M10 118h180"/><rect x="20" y="40" width="44" height="78"/><rect x="74" y="12" width="52" height="106"/><rect x="136" y="56" width="44" height="62"/><path d="M30 52h8M46 52h8M30 66h8M46 66h8M30 80h8M46 80h8M86 26h10M104 26h10M86 42h10M104 42h10M86 58h10M104 58h10M86 74h10M104 74h10M146 68h8M162 68h8M146 82h8M162 82h8"/><path d="M92 118v-20h16v20"/></svg>';
+/* 응원 문구: 접속할 때마다 무작위(직전 문구 제외), 켜 둔 채 날짜가 바뀌면 다시 뽑음 */
+const QT=['오늘 한 문제가 내일의 합격이다.','천천히 가도, 멈추지만 말자.','틀린 문제가 나를 합격시킨다.','아는 문제는 절대 틀리지 말자.','올해가 마지막 시험이다.','포기하지 않으면 결국 붙는다.','인내는 쓰지만, 그 열매는 달다.','어제의 나보다 한 문제 더.','합격은 엉덩이 힘에서 나온다.','흔들려도 괜찮다, 계속 풀자.'];
+let qtI=0,qtD='';function qtPick(){const p=LS.get('qt',-1);do{qtI=Math.floor(Math.random()*QT.length)}while(qtI===p);qtD=new Date().toDateString();LS.set('qt',qtI)}qtPick();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&qtD!==new Date().toDateString()){qtPick();const h=document.querySelector('.hcard h2');if(h)h.textContent=QT[qtI]}});
 function resB(){const s=LS.get('sess',null);if(!s||!s.ids||!s.ids.length)return '';const L=s.ids.map(i=>QM[i]).filter(Boolean);if(!L.length)return '';const n=Object.keys(s.A||{}).length,sj=[...new Set(L.map(q=>q.s))],d=new Date(s.t||Date.now()),hm=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),day=d.toDateString()===new Date().toDateString()?'오늘':(d.getMonth()+1)+'/'+d.getDate();
  return `<button id="bres" class="resb"><span class="pl" aria-hidden="true">▶</span><span class="tx"><b>이어풀기 · ${n}/${L.length}</b><small>${SUBS[sj[0]]}${sj.length>1?' 외 '+(sj.length-1)+'과목':''} · ${s.mode==='exam'?'실전용':'공부용'} · ${day} ${hm}</small><i class="pg"><i style="width:${(n/L.length*100).toFixed(1)}%"></i></i></span><span aria-hidden="true">›</span></button>`}
 function hero(){const lv=ALL.filter(live),solved=lv.length,wr=ALL.filter(q=>REC[q.id]&&REC[q.id].w).length,acc=solved?Math.round((solved-lv.filter(q=>REC[q.id].w).length)/solved*100):0,due=dueList().length;
@@ -23560,9 +23565,9 @@ function hero(){const lv=ALL.filter(live),solved=lv.length,wr=ALL.filter(q=>REC[
  const today=new Date().toDateString(),todayN=Object.values(REC).filter(r=>r.d&&new Date(r.d).toDateString()===today).length;
  const bars=Object.keys(SUB).map(s=>{const L=ALL.filter(q=>q.s===s),d=L.filter(live),w=d.filter(q=>REC[q.id].w).length,p=L.length?d.length/L.length*100:0;return `<div class="sb" role="button" tabindex="0" title="내 학습 기록 · 과목별 초기화" style="--c:${SUBC[s]};cursor:pointer"><div class="nm"><span>${SUBS[s]}</span><em>${d.length}/${L.length}</em></div><div class="tr"><i style="width:${p.toFixed(1)}%"></i></div><div class="ac">${d.length?'정답률 '+Math.round((d.length-w)/d.length*100)+'%':'아직 풀지 않음'}</div></div>`}).join('');
  const TL=document.getElementById('tools');if(TL)document.body.appendChild(TL);
- $('#hero').innerHTML=`<div class="hcard">${BLD}<h2>11개년 기출, 한 곳에서 끝까지.</h2><p>제27회(2016) ~ 제37회(2026) 1·2차 공식 최종정답 기준 · 객관식 ${ALL.length.toLocaleString()}문항 (1차 880 · 2차 1,320)</p>
+ $('#hero').innerHTML=`<div class="hcard">${BLD}<h2>${QT[qtI]}</h2><p>제27회(2016) ~ 제37회(2026) 1·2차 공식 최종정답 기준 · 객관식 ${ALL.length.toLocaleString()}문항 (1차 880 · 2차 1,320)</p>
  <div class="hstat"><div><b>${ALL.length.toLocaleString()}</b><span>전체 문항</span></div><div><b>${solved.toLocaleString()}</b><span>푼 문제</span></div><div><b>${todayN}</b><span>오늘 푼 문제</span></div></div>
- <div class="dd">${ddt||'<span>시험일을 등록하면 D-day가 표시됩니다.</span>'}<button id="ddset">${dd?'변경':'시험일 등록'}</button></div></div>
+ <div class="dd">${ddt||'<span>시험일을 등록하면 D-day가 표시됩니다.</span>'}<button id="ddset">${dd?'변경':'시험일 등록'}</button></div><div class="upd">자료 갱신: 2026-12-27</div></div>
  <div class="kpis">${resB()}<div class="kpi btn" id="stat"><span class="k">📊 학습기록</span><span class="v">${solved?acc:'-'}<small>${solved?'% · '+solved.toLocaleString()+'문항':''}</small></span><span class="s">정답률·기록 보기·초기화</span></div>
  <div class="kpi btn" id="kpw"><span class="k">📕 오답노트</span><span class="v">${wr}<small>문항</small></span><span class="s">눌러서 오답 모아보기</span></div>
  <div class="kpi btn" id="kpr"><span class="k">🔁 오늘의 복습</span><span class="v">${due}<small>문항</small></span><span class="s">1→3→7→14일 간격 복습</span></div>
