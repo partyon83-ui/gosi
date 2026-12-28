@@ -62,7 +62,7 @@ main{max-width:1480px;margin:0 auto;padding:18px clamp(12px,2.4vw,32px) 30px}
 .subbars{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}.sbg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.subbars .tools{gap:6px}.subbars .tools button{padding:6px 12px;min-height:34px;font-size:.88em}.subbars #syd{margin-top:10px}
 .sb .nm{font-size:.82em;font-weight:700;display:flex;justify-content:space-between;gap:6px}.sb .nm em{font-style:normal;color:var(--mut);font-weight:500}
 .sb .tr{height:8px;border-radius:9px;background:var(--bg2);overflow:hidden;margin-top:6px;position:relative}.sb .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--c,var(--pri));border-radius:9px}
-.sb .ac{font-size:.74em;color:var(--mut);margin-top:3px}
+.sb .ac{font-size:.74em;color:var(--mut);margin-top:3px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 4px;white-space:nowrap}.sb .ac b{color:var(--ink,inherit);font-weight:700}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh);--c:#2f6bb3}
 .panel>h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:1em;color:var(--ink);margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
@@ -565,10 +565,10 @@ function openStat(){const ALL=VQ();
  $('#statw').onclick=()=>{$('#flt').value='wrong';selY=new Set(years);d.remove();chips();scrollTo(0,0)};
  let hard=false;const cntOf=k=>ALL.filter(q=>q.s===k&&(hard?REC[q.id]:live(q))).length;
  const drawR=()=>{d.querySelectorAll('#rstm button').forEach(b=>{const on=(b.dataset.m==='1')===hard;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  $('#rsth').innerHTML=hard?'푼 횟수·오답노트·복습 일정까지 <b>모두 지웁니다.</b> 북마크·메모·암기카드 완료 표시·점수 추이는 남습니다.':'진행률·정답률·“안 푼 문제”만 0부터 다시 셉니다. <b>푼 횟수(✓)·오답노트·복습 일정은 그대로</b> 남습니다.';
+  $('#rsth').innerHTML=hard?'푼 횟수·오답노트·복습 일정까지 <b>모두 지웁니다.</b> 북마크·메모·암기카드 완료 표시·점수 추이는 남습니다.':'진도율·정답률·“안 푼 문제”만 0부터 다시 셉니다. <b>푼 횟수(✓)·오답노트·복습 일정은 그대로</b> 남습니다.';
   const ks=visK();$('#rstg').innerHTML=ks.map(k=>{const n=cntOf(k);return `<button data-r="${k}" ${n?'':'disabled'} style="border-left:4px solid ${SUBC[k]}">${SUBS[k]} <small>${n}/${ALL.filter(q=>q.s===k).length}</small></button>`}).join('')+(()=>{const n=ks.reduce((a,k)=>a+cntOf(k),0);return `<button class="al" data-r="*" ${n?'':'disabled'}>${stgNm()?stgNm()+' 전체':'전체 과목'} <small>${n}/${ALL.length}</small></button>`})();
   d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r,ss=k==='*'?ks:[k],nm=k==='*'?(stgNm()?stgNm()+' 전체 과목':'전체 과목'):SUB[k],n=ss.reduce((a,x)=>a+cntOf(x),0);
-   if(!confirm(hard?`[완전 삭제] ${nm} ${n}문항의 풀이 기록을 지웁니다.\n푼 횟수·오답노트·복습 일정도 함께 지워집니다.\n\n계속할까요?`:`[새 회독 시작] ${nm} ${n}문항의 진행률을 0부터 다시 셉니다.\n푼 횟수와 오답노트는 그대로 남습니다.\n\n계속할까요?`))return;
+   if(!confirm(hard?`[완전 삭제] ${nm} ${n}문항의 풀이 기록을 지웁니다.\n푼 횟수·오답노트·복습 일정도 함께 지워집니다.\n\n계속할까요?`:`[새 회독 시작] ${nm} ${n}문항의 진도율을 0부터 다시 셉니다.\n푼 횟수와 오답노트는 그대로 남습니다.\n\n계속할까요?`))return;
    const un=doReset(ss,hard),re=()=>{chips();const o=document.getElementById('statm');if(o){const y=o.querySelector('.mbox').scrollTop;o.remove();$('#stat').click();const m=document.querySelector('#statm .mbox');if(m)m.scrollTop=y}};re();undoBar(`${nm} ${hard?'기록을 삭제했습니다':'새 회독을 시작합니다'}`,()=>{un();re()})})};
  d.querySelectorAll('#rstm button').forEach(b=>b.onclick=()=>{hard=b.dataset.m==='1';drawR()});drawR()};
 /* 해커스 모의고사 기록 (기출과 별도) */
@@ -585,9 +585,9 @@ function openStatH(){const MALL=VH(),D=MALL.filter(live),wr=MALL.filter(q=>REC[q
  <h3 style="margin:14px 0 6px">과목별 (푼 문제/전체 · 최근 정답률)</h3><table style="width:100%;border-collapse:collapse">${rows}</table>
  <h3 style="margin:14px 0 6px">채점 기록 <small class="hint">— 최근 20회</small></h3>${hs}<h3>회차×과목 <small class="hint">— 숫자는 정답률(%)</small></h3>${hm}
  <h3 style="margin:18px 0 6px">🔄 모의고사 기록 초기화</h3><p><button id="hkn"${D.length?'':' disabled'}>새 회독 시작</button> <button id="hkx"${MALL.some(q=>REC[q.id])?'':' disabled'}>풀이 기록 완전 삭제</button></p>
- <p class="hint">※ 해커스 모의고사만 집계한 기록입니다. 기출문제 진행률·정답률·오답노트·오늘의 복습·암기표 기출 연결에는 포함되지 않습니다.</p>`);d.id='statm';
+ <p class="hint">※ 해커스 모의고사만 집계한 기록입니다. 기출문제 진도율·정답률·오답노트·오늘의 복습·암기표 기출 연결에는 포함되지 않습니다.</p>`);d.id='statm';
  const $d=x=>d.querySelector(x);$d('.mx').onclick=()=>d.remove();stTabOn(d);$d('#hkw').onclick=()=>{d.remove();startL(wr,'study')};$d('#hkb').onclick=()=>{d.remove();startL(st,'study')};
- const rs=hard=>{const n=MALL.filter(q=>hard?REC[q.id]:live(q)).length;if(!confirm(hard?`[완전 삭제] 해커스 모의고사 ${stgNm()?stgNm()+' ':''}${n}문항의 풀이 기록을 지웁니다.\n기출문제 기록은 그대로입니다.\n\n계속할까요?`:`[새 회독 시작] 해커스 모의고사 ${stgNm()?stgNm()+' ':''}진행률을 0부터 다시 셉니다.\n기출문제 기록은 그대로입니다.\n\n계속할까요?`))return;const un=doReset(ks.map(k=>'H'+k),hard),re=()=>{chips();mkchips();const o=document.getElementById('statm');if(o){o.remove();openStatH()}};re();undoBar(hard?'모의고사 기록을 삭제했습니다':'모의고사 새 회독을 시작합니다',()=>{un();re()})};
+ const rs=hard=>{const n=MALL.filter(q=>hard?REC[q.id]:live(q)).length;if(!confirm(hard?`[완전 삭제] 해커스 모의고사 ${stgNm()?stgNm()+' ':''}${n}문항의 풀이 기록을 지웁니다.\n기출문제 기록은 그대로입니다.\n\n계속할까요?`:`[새 회독 시작] 해커스 모의고사 ${stgNm()?stgNm()+' ':''}진도율을 0부터 다시 셉니다.\n기출문제 기록은 그대로입니다.\n\n계속할까요?`))return;const un=doReset(ks.map(k=>'H'+k),hard),re=()=>{chips();mkchips();const o=document.getElementById('statm');if(o){o.remove();openStatH()}};re();undoBar(hard?'모의고사 기록을 삭제했습니다':'모의고사 새 회독을 시작합니다',()=>{un();re()})};
  $d('#hkn').onclick=()=>rs(false);$d('#hkx').onclick=()=>rs(true)}
 $('#dm').onclick=()=>{const d=document.documentElement,n=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark';d.dataset.theme=n;LS.set('theme',n)};
 const FZ=[.85,1,1.15,1.3,1.5,1.75];let fzi=LS.get('fz2',0);
@@ -668,7 +668,7 @@ function resB(){const s=LS.get('sess',null);if(!s||!s.ids||!s.ids.length)return 
 function hero(){const ALL=VQ(),nf=k=>ALL.filter(q=>STAGES[k][1].includes(q.s)).length.toLocaleString(),lv=ALL.filter(live),solved=lv.length,wr=ALL.filter(q=>REC[q.id]&&REC[q.id].w).length,acc=solved?Math.round((solved-lv.filter(q=>REC[q.id].w).length)/solved*100):0,due=dueList().length;
  const dd=LS.get('dday',null);let ddt='';if(dd){const d=Math.ceil((new Date(dd+'T00:00:00')-new Date(new Date().toDateString()))/864e5);ddt=`<span class="pill">${d>0?'D-'+d:d===0?'D-DAY':'D+'+(-d)}</span><span>${dd.replace(/-/g,'.')} 시험</span>`}
  const today=new Date().toDateString(),todayN=ALL.filter(q=>{const r=REC[q.id];return r&&r.d&&new Date(r.d).toDateString()===today}).length;
- const bars=visS().map(([s])=>{const L=ALL.filter(q=>q.s===s),d=L.filter(live),w=d.filter(q=>REC[q.id].w).length,p=L.length?d.length/L.length*100:0;return `<div class="sb" role="button" tabindex="0" title="내 학습 기록 · 과목별 초기화" style="--c:${SUBC[s]};cursor:pointer"><div class="nm"><span>${SUBS[s]}</span><em>${d.length}/${L.length}</em></div><div class="tr"><i style="width:${p.toFixed(1)}%"></i></div><div class="ac">${d.length?'정답률 '+Math.round((d.length-w)/d.length*100)+'%':'아직 풀지 않음'}</div></div>`}).join('');
+ const bars=visS().map(([s])=>{const L=ALL.filter(q=>q.s===s),d=L.filter(live),w=d.filter(q=>REC[q.id].w).length,p=L.length?d.length/L.length*100:0;return `<div class="sb" role="button" tabindex="0" title="내 학습 기록 · 과목별 초기화" style="--c:${SUBC[s]};cursor:pointer"><div class="nm"><span>${SUBS[s]}</span><em>${d.length}/${L.length}</em></div><div class="tr"><i style="width:${p.toFixed(1)}%"></i></div><div class="ac"><span>진도율 <b>${!d.length?'0%':p<.5?'1% 미만':(d.length<L.length?Math.min(99,Math.round(p)):100)+'%'}</b></span><span>${d.length?'정답률 <b>'+Math.round((d.length-w)/d.length*100)+'%</b>':'아직 안 풂'}</span></div></div>`}).join('');
  const TL=document.getElementById('tools');if(TL)document.body.appendChild(TL);
  $('#hero').innerHTML=`<div class="hcard">${BLD}<h2>${QT[qtI]}</h2><p>제27회(2016) ~ 제37회(2026) ${stgNm()||'1·2차'} 공식 최종정답 기준</p>
  <div class="hstat"><div class="tq${stgNm()?'':' w'}"><b>${stgNm()?`<small>${stgNm()}</small> ${ALL.length.toLocaleString()}`:`${ALL.length.toLocaleString()} <small>(1차 ${nf(0)}, 2차 ${nf(1)})</small>`}</b><span>전체 문항</span></div><div><b>${solved.toLocaleString()}</b><span>푼 문제</span></div><div><b>${todayN}</b><span>오늘 푼 문제</span></div></div>
