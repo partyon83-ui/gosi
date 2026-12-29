@@ -294,6 +294,11 @@ body:has(#bar[style*="display: flex"]) #bar{flex-wrap:wrap}#bar button{padding:6
 #setup>.col:first-child>.panel:first-child{container-type:inline-size}#cy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}@container (min-width:44em){#cy{grid-template-columns:repeat(6,minmax(0,1fr))}}#cy .chip{margin:0;padding-left:2px;padding-right:2px;text-align:center;justify-content:center;white-space:nowrap}
 .subj{grid-template-columns:minmax(232px,.75fr) minmax(0,1.6fr);align-items:stretch}.subj .main{display:flex;flex-direction:column;gap:12px}.subj .main .stg{flex:1 1 auto;margin:0;display:flex;flex-direction:column}.subj .main .stg .tile{flex:1 1 auto;max-height:62px}}
 @media(min-width:1001px) and (max-width:1250px){.sbg:not(.n4):not(.n2){gap:26px}}
+/* 모바일: 연도 3개씩, 공부용·실전용 한 줄. 글자가 커서 안 들어가면 버튼 안에서 두 줄로 */
+@media(max-width:1000px){#cy,#cm,#hkm{display:grid;gap:7px}#cy{grid-template-columns:repeat(3,minmax(0,1fr))}#cm,#hkm{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cy .chip,#cm .chip,#hkm .chip{margin:0;padding:4px 5px;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 4px;text-align:center;line-height:1.4;white-space:nowrap}#cy .chip small,#cm .chip small,#hkm .chip small{margin-left:0}}
+#cy .chip,#cm .chip,#hkm .chip{align-items:baseline;align-content:center}#cy .chip{flex-wrap:wrap;gap:0 4px;line-height:1.4}#cy .chip small{margin-left:0}
+@media(min-width:601px) and (max-width:1000px){#cy{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -310,7 +315,7 @@ body:has(#bar[style*="display: flex"]) #bar{flex-wrap:wrap}#bar button{padding:6
 <section id="setup">
 <div class="col"><div class="panel"><h2><b>①</b> 연도 선택 <small>— 복수 선택 가능</small></h2><div class="chips" id="cy"></div></div><div class="panel"><h2><b>②</b> 과목 선택 <small>— 과목을 고르면 세부 분류가 나타납니다 (기본: 전체 선택)</small></h2><div class="subj"><div class="main" id="cs"></div><div class="subs" id="cg"></div></div></div></div>
 <div class="col"><div class="panel"><h2><b>③</b> 학습 모드</h2>
-  <div class="chips" id="cm"><span class="chip on" data-m="study">📖 공부용 (즉시 정답확인)</span><span class="chip" data-m="exam">📝 실전용 (채점 후 확인)</span></div>
+  <div class="chips" id="cm"><span class="chip on" data-m="study"><span>📖 공부용</span> <small>(즉시 정답확인)</small></span><span class="chip" data-m="exam"><span>📝 실전용</span> <small>(채점 후 확인)</small></span></div>
   <p class="hint" id="mh"></p>
   <div class="row" style="margin-top:8px">
    <label class="f"><input type="checkbox" id="tm" checked> 타이머</label>
@@ -366,7 +371,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.stgt button')
  if(!stgOff.has(si)){if(stgOff.size>=STAGES.length-1){alert('1차와 2차 중 하나는 켜져 있어야 합니다.\n다른 시험을 먼저 켜 주세요.');return}stgOff.add(si);ss.forEach(s=>selS.delete(s))}else{stgOff.delete(si);ss.forEach(s=>{selS.add(s);Object.keys(SUBG[s]).forEach(g=>selG.add(g))})}
  $('#tmin').dataset.u='';chips()});
 function chips(){stgSync();
- $('#cy').innerHTML=`<span class="chip" data-a="1">전체</span>`+years.map(y=>`<span class="chip${selY.has(y)?' on':''}" data-y="${y}">${y}년 <small>(${y-1989}회)</small></span>`).join('');
+ $('#cy').innerHTML=`<span class="chip" data-a="1">전체</span>`+years.map(y=>`<span class="chip${selY.has(y)?' on':''}" data-y="${y}"><span>${y}년</span> <small>(${y-1989}회)</small></span>`).join('');
  const inY=q=>selY.has(q.y),nS=s=>ALL.filter(q=>inY(q)&&q.s===s).length,nG=(s,g)=>ALL.filter(q=>inY(q)&&q.s===s&&q.g===g).length;
  $('#cs').innerHTML=STAGES.map(([nm,ss],si)=>stgOff.has(si)?'':`<div class="stg"><div class="stgh">${nm} <span class="chip sm" data-sa="${si}">${ss.every(s=>selS.has(s))?'전체 해제':'전체 선택'}</span></div>`+ss.map(s=>`<span class="chip tile${selS.has(s)?' on':''}" data-s="${s}" style="--c:${SUBC[s]}"><span>${SUB[s]}</span><em>${nS(s)}문항</em></span>`).join('')+`</div>`).join('');
  $('#cg').innerHTML=Object.entries(SUBG).filter(([k])=>selS.has(k)).map(([k,o])=>`<div class="sub"><div class="nm"><b>${SUB[k]}</b> 세부 분류 <span class="chip sm" data-ga="${k}">${Object.keys(o).every(g=>selG.has(g))?'전체 해제':'전체 선택'}</span></div><div class="chips">${Object.entries(o).map(([g,n])=>`<span class="chip sm${selG.has(g)?' on':''}" data-g="${g}">${n}<small>${nG(k,g)}</small></span>`).join('')}</div></div>`).join('')||'<div class="empty">왼쪽에서 과목을 선택하세요.</div>';
@@ -788,7 +793,7 @@ function hkchips(){const c=MK[mkT];if(hkS&&!c.ss.includes(hkS))hkS='';
   return `<button class="hkb${r===hkR?' on':''}${dn?' dn':''}" data-hr="${r}" aria-pressed="${r===hkR}" aria-label="${r}회차, ${sc}, ${st}"><b>${r}회차</b><small>${sc}</small><small class="hkc">${st}</small></button>`}).join('');
  {const n=hkWrong().length;$('#hkwb').textContent='📕 모의고사 오답노트'+(n?' '+n:'')}
  $('#hks').innerHTML=[['','전체']].concat(c.ss.map(s=>[s,SUBS[s]])).map(([k,v])=>`<span class="chip${hkS===k?' on':''}" data-hs="${k}">${v} <small>${hkPool(hkR,mkT,k).length}</small></span>`).join('');
- $('#hkm').innerHTML=[['exam','📝 실전용 (채점 후 확인)'],['study','📖 공부용 (즉시 정답확인)']].map(([k,v])=>`<span class="chip${hkM===k?' on':''}" data-hm="${k}">${v}</span>`).join('');
+ $('#hkm').innerHTML=[['exam','<span>📝 실전용</span> <small>(채점 후 확인)</small>'],['study','<span>📖 공부용</span> <small>(즉시 정답확인)</small>']].map(([k,v])=>`<span class="chip${hkM===k?' on':''}" data-hm="${k}">${v}</span>`).join('');
  const n=hkPool().length;$('#mkh').textContent=`해커스 ${hkR}회차 · ${c.nm}${hkS?' '+SUBS[hkS]:''} ${n}문항 · ${hkMin(n)}분 · 2026년 해커스 전국 실전모의고사 제${hkR}회 · 기출 기록과 따로 집계됩니다.`;
  $('#mkgo').textContent=`해커스 ${hkR}회차 시작`;$('#mkgo').disabled=!n}
 $('#hkbx').onclick=e=>{const b=e.target.closest('[data-hr],[data-hs],[data-hm]');if(!b)return;const d=b.dataset;if(d.hr){hkR=+d.hr;LS.set('hkr',hkR)}else if(d.hs!==undefined)hkS=d.hs;else hkM=d.hm;hkchips()};
