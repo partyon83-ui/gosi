@@ -345,6 +345,8 @@ header .stgt,header .fzb{box-sizing:border-box}#fzm,#fzp,#ch,#dm,.stgt button{li
 .chc.ck{border-left:4px solid var(--ok)}.chc.ck h3::before{content:'✓ ';color:var(--ok)}.chc.bm h3::before{content:'🔖 '}.chc.ck.bm h3::before{content:'🔖 ✓ '}
 .ckr.s{flex:none;flex-direction:column;gap:5px;margin:0}.ckr.s button{flex:none;min-height:34px;min-width:44px;padding:3px 7px;font-size:.76em;border-radius:9px}.ckr.s .ckb::before{display:none}.ck .ckr.s .ckb::before{display:inline-block;margin-right:.1em}.ckr.s .bmb{filter:grayscale(1);opacity:.55}.bm .ckr.s .bmb{filter:none;opacity:1}.gj .gx{flex:1;min-width:0}.gj.ck .gn{background:var(--ok);border-color:var(--ok);color:#fff}.gj.bm{box-shadow:inset 4px 0 0 var(--pri);padding-left:9px}
 .ckbar{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg))}.ckp{display:flex;align-items:center;gap:8px}.ckp>b{white-space:nowrap}.ckp small{color:var(--mut);font-weight:600}.ckg{flex:1;min-width:24px;height:7px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}.ckg i{display:block;height:100%;background:var(--ok)}.ckbar button{font:inherit;font-size:.86em;font-weight:700;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;white-space:nowrap}.ckf.on{background:var(--pri)!important;color:var(--pri-ink)!important;border-color:var(--pri)!important}.ckbar .ckx{border-color:transparent;background:transparent;color:var(--mut);padding:7px 2px}.ckbar .bmgo{display:flex;align-items:center;gap:8px;width:100%;margin-top:9px;padding:10px 12px;text-align:left;background:var(--pri2);border-color:transparent;color:var(--ink)}.bmgo span{color:var(--pri);flex:none}.bmgo em{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis}.bmgo b{color:var(--pri)}
+@media(max-width:480px){#chnav{gap:6px}#chnav>button,#chnav .gi button{padding-left:10px;padding-right:10px}#chbm .bl{display:none}}
+@media(max-width:350px){#chnav{gap:4px;padding-left:4px;padding-right:4px}#chnav>button,#chnav .gi button{padding-left:7px;padding-right:7px}#chnav input{width:52px;padding-left:6px;padding-right:4px}}
 </style>
 </head>
 <body>
@@ -39240,7 +39242,7 @@ if(tx.startsWith('# ')){o+=hg('cl h',tx.slice(2));continue}
 let c='cl';if(tx.includes('**')){c=/^[㉠-㉯]/.test(tx)?'cl s':'cl'}else if(/^(\d+\.|[①-⑩])/.test(tx))c='cl h';else if(/^[㉠-㉯]/.test(tx))c='cl s';else if(/^⇨/.test(tx))c='cl a';else if(/^(CF|꼭|only)/i.test(tx))c='cl f';o+=hg(c,tx)}fl();return o}
 const ov=document.createElement('div');ov.className='chov';ov.id='chov';document.body.appendChild(ov);
 
-{const nv=document.createElement('div');nv.id='chnav';nv.innerHTML='<button id="chup" aria-label="맨 위로" title="맨 위로">⤒ 맨위</button><span class="gi"><input id="chno" type="number" inputmode="numeric" min="1" placeholder="번호" aria-label="카드 번호 입력"><button id="chgo">이동</button></span><button id="chdn" aria-label="맨 아래로" title="맨 아래로">맨아래 ⤓</button><span id="chtt"></span>';document.body.appendChild(nv);
+{const nv=document.createElement('div');nv.id='chnav';nv.innerHTML='<button id="chup" aria-label="맨 위로" title="맨 위로">⤒ 맨위</button><span class="gi"><input id="chno" type="number" inputmode="numeric" min="1" placeholder="번호" aria-label="카드 번호 입력"><button id="chgo">이동</button></span><button id="chbm" aria-label="책갈피로 이동" title="책갈피로 이동">🔖<span class="bl"> 책갈피</span></button><button id="chdn" aria-label="맨 아래로" title="맨 아래로">맨아래 ⤓</button><span id="chtt"></span>';document.body.appendChild(nv);
 const cn=c=>{const h=c.querySelector('h3').cloneNode(true);h.querySelectorAll('.cqb,small').forEach(e=>e.remove());const m=h.textContent.trim().match(/^(\d+)\s*[.．]/);return m?+m[1]:null};
 const tt=nv.querySelector('#chtt'),inp=nv.querySelector('#chno');
 function toast(m){tt.textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>tt.textContent='',2200)}
@@ -39249,6 +39251,7 @@ function go(){const n=parseInt(inp.value,10);if(!n)return;if(window._gjgo&&windo
  if(!c){toast('없는 번호 · 1~'+cs.length);return}
  c.scrollIntoView({block:'start'});c.style.outline='3px solid var(--pri)';setTimeout(()=>c.style.outline='',1500);toast(n+'번 '+how);inp.blur()}
 nv.querySelector('#chgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+nv.querySelector('#chbm').onclick=()=>{const tb=ckTab(),to=bmOf(tb)&&bmName(tb,bmOf(tb))?tb:(bmRec(tb)||[])[0];if(!to){toast('책갈피가 없습니다');return}bmGo(to);toast(to===tb?'책갈피로 이동':'최근 책갈피로 이동')};
 nv.querySelector('#chup').onclick=()=>ov.scrollTo({top:0});
 nv.querySelector('#chdn').onclick=()=>ov.scrollTo({top:ov.scrollHeight})}
 const LEG='<div class="chk" style="margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);line-height:1.7">범례: <span class="kb">파란 글씨</span> = 핵심 지문 · <span class="kc">빨간 글씨</span> = 핵심 서술어·주체 · <span class="km">형광펜</span> = 꼭 외울 숫자 · <span class="kn">회색</span> = 참고 해설</div>';
@@ -39265,8 +39268,9 @@ let ckF=false;const CKE='<p class="chk" style="margin:18px 0;text-align:center">
 function ckList(){return top==='gj'?(GJ[cur]||[]).map(x=>({k:'gj:'+cur+':'+x.n,no:x.n,t:'위 지문'})):C.filter(x=>x.s===cur&&(!x.g||x.g===curg)).map(x=>({k:ckK(x),no:'',t:cmpNo(x)+dispT(x)}))}
 const ckTab=()=>top==='gj'?'gj:'+cur:cur+'›'+curg;
 function bmName(tb,k){if(tb.startsWith('gj:')){const n=k.split(':').pop();return tb.slice(3)+' 200선 '+n+(n[0]==='α'?'':'위')}const x=C.find(y=>ckK(y)===k);return x?tabK(x).replace('›',' › ')+' · '+cmpNo(x)+dispT(x):''}
+const bmRec=tb=>Object.entries(CK.b).filter(([a,v])=>v[0]&&a!==tb&&bmName(a,v[0])&&vis1(a.startsWith('gj:')?a.slice(3):a.split('›')[0])).sort((a,b)=>b[1][1]-a[1][1])[0];
 function ckBar(){const L=ckList(),n=L.filter(x=>ckOn(x.k)).length,tb=ckTab(),k=bmOf(tb);let to=tb,nm=k&&bmName(tb,k);
- if(!nm){to='';const R=Object.entries(CK.b).filter(([a,v])=>v[0]&&a!==tb&&bmName(a,v[0])&&vis1(a.startsWith('gj:')?a.slice(3):a.split('›')[0])).sort((a,b)=>b[1][1]-a[1][1])[0];if(R){to=R[0];nm=bmName(to,R[1][0])}}
+ if(!nm){to='';const R=bmRec(tb);if(R){to=R[0];nm=bmName(to,R[1][0])}}
  else nm=nm.replace(/^.*? · /,'').replace(/^.* 200선 /,'');
  return `<div class="ckbar"><div class="ckp"><b>외움 ${n}<small>/${L.length}</small></b><span class="ckg"><i style="width:${L.length?n/L.length*100:0}%"></i></span><button type="button" class="ckf${ckF?' on':''}" aria-pressed="${ckF}">안 외운 것만</button>${n?'<button type="button" class="ckx" title="이 탭의 외움 표시를 모두 지우기">초기화</button>':''}</div>${nm?`<button type="button" class="bmgo" data-to="${to}"><span>🔖 ${to===tb?'이어보기':'최근 책갈피'}</span><em>${esc2(nm)}</em><b>→</b></button>`:''}</div>`}
 window._ckOff=()=>{if(!ckF||q)return false;ckF=false;draw();return true};
